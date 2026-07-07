@@ -1,0 +1,91 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+
+public class WasteCollectionSystem extends JFrame implements ActionListener {
+
+    JTextField txtName, txtLocation;
+    JTextArea txtComplaint;
+    JButton btnSubmit;
+
+    public WasteCollectionSystem() {
+
+        setTitle("Waste Collection Optimization System");
+
+        setSize(500,450);
+        setLayout(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        JLabel l1 = new JLabel("Citizen Name");
+        l1.setBounds(40,40,120,30);
+        add(l1);
+
+        txtName = new JTextField();
+        txtName.setBounds(180,40,220,30);
+        add(txtName);
+
+        JLabel l2 = new JLabel("Location");
+        l2.setBounds(40,90,120,30);
+        add(l2);
+
+        txtLocation = new JTextField();
+        txtLocation.setBounds(180,90,220,30);
+        add(txtLocation);
+
+        JLabel l3 = new JLabel("Complaint");
+        l3.setBounds(40,140,120,30);
+        add(l3);
+
+        txtComplaint = new JTextArea();
+        JScrollPane sp = new JScrollPane(txtComplaint);
+        sp.setBounds(180,140,220,100);
+        add(sp);
+
+        btnSubmit = new JButton("Submit");
+        btnSubmit.setBounds(180,280,120,35);
+        btnSubmit.addActionListener(this);
+        add(btnSubmit);
+
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+
+        try {
+
+            Connection con = DBConnection.getConnection();
+
+            PreparedStatement ps = con.prepareStatement(
+                "INSERT INTO complaints(name,location,complaint,status) VALUES(?,?,?,?)");
+
+            ps.setString(1, txtName.getText());
+            ps.setString(2, txtLocation.getText());
+            ps.setString(3, txtComplaint.getText());
+            ps.setString(4, "Pending");
+
+            int i = ps.executeUpdate();
+
+            if(i>0){
+
+                JOptionPane.showMessageDialog(this,"Complaint Submitted Successfully!");
+
+                txtName.setText("");
+                txtLocation.setText("");
+                txtComplaint.setText("");
+
+            }
+
+            con.close();
+
+        } catch(Exception ex){
+            ex.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) {
+
+        new WasteCollectionSystem();
+
+    }
+}
